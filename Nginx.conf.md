@@ -1,3 +1,5 @@
+```nginx
+
 
 #user  nobody;
 worker_processes  5;
@@ -423,3 +425,7 @@ http {
     #}
 
 }
+
+
+
+```
