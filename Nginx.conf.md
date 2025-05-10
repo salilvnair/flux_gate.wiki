@@ -1,6 +1,7 @@
 ```nginx
 
 
+
 #user  nobody;
 worker_processes  5;
 
@@ -27,58 +28,16 @@ http {
     lua_package_cpath "/opt/homebrew/lib/lua/5.4/?.so;;";
 
     include /usr/local/openresty/nginx/conf.d/fluxgate_upstreams.conf;
+
     lua_shared_dict fluxgate_shared_dict 1m;
 
     init_worker_by_lua_block {
-        local fluxgate_shared_dict = ngx.shared.fluxgate_shared_dict
+        local configUtils = require("flux_gate/core/utils/config_utils")
+        local consoleUtils = require("flux_gate/core/utils/console_utils")
+        local base_url = "http://localhost:9090"
 
-        local index_config_initialized = fluxgate_shared_dict:get("index_config_initialized")
-
-        if not index_config_initialized then
-            local file_path = "/usr/local/openresty/lualib/flux_gate/console/index.html"
-            local base_url = "http://localhost:9090"
-
-            -- Read the index.html file
-            local file = io.open(file_path, "r")
-            if not file then
-                ngx.status = ngx.HTTP_INTERNAL_SERVER_ERROR
-                ngx.say("Could not read index.html")
-                return
-            end
-
-            local content = file:read("*all")
-            file:close()
-
-            -- Replace the placeholder with the base URL
-            content = string.gsub(content, "{{API_BASE_URL}}", base_url)
-
-            local file = io.open(file_path, "w")
-            if not file then
-                ngx.status = ngx.HTTP_INTERNAL_SERVER_ERROR
-                ngx.say("Could not read index.html")
-                return
-            end
-            
-            file:write(content)
-            file:close()
-            
-            -- Cache the replaced content for subsequent requests
-            fluxgate_shared_dict:set("index_config_initialized", true)
-            fluxgate_shared_dict:set("cached_index", content)
-
-            ngx.header.content_type = "text/html"
-            ngx.say(content)
-        else
-            -- Serve the cached content
-            local cached_content = fluxgate_shared_dict:get("cached_index")
-            if cached_content then
-                ngx.header.content_type = "text/html"
-                ngx.say(cached_content)
-            else
-                ngx.status = ngx.HTTP_INTERNAL_SERVER_ERROR
-                ngx.say("Cached content not found")
-            end    
-        end
+        configUtils.initLatestConfigFromDb()
+        consoleUtils.initEnvConfigAndLoadHtml(base_url)
     }
 
     #log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
@@ -200,7 +159,7 @@ http {
                 add_header Content-Type text/plain;
                 return 204;
             }
-            content_by_lua_file /usr/local/openresty/lualib/flux_gate/core/utils/upstream_nginx_utils.lua;
+            content_by_lua_file /usr/local/openresty/lualib/flux_gate/core/api/nginx_file_provider.lua;
         }
 
         location /configModule {
@@ -345,25 +304,7 @@ http {
         location ~ ^/(.+)$ {
             set $target_url "";
             access_by_lua_block {
-                local json = require("cjson")
-                local gate = require("flux_gate/core/gate")
-                local restClientUtils = require("flux_gate/core/utils/restapi_client_utils")
-                local gateData = gate.resolve(ngx)
-
-                local logger = require "flux_gate/core/utils/logger"
-                logger.debug("(nginx.conf) gateData: ".. json.encode(gateData))
-
-                logger.debug("(nginx.conf) gate: ".. tostring(gateData.gate))
-                logger.debug("(nginx.conf) old_url_upstream: ".. tostring(gateData.metadata.old_url_upstream))
-                logger.debug("(nginx.conf) new_url_upstream: ".. tostring(gateData.metadata.new_url_upstream))
-                local gatedUrl = gateData.gatedUrl
-                if (not gateData.gate and gateData.metadata.old_url_upstream) or (gateData.gate and gateData.metadata.new_url_upstream) then
-                    logger.debug("(nginx.conf) going to upstream: ".. gatedUrl)
-                    ngx.var.target_url = gatedUrl
-                else 
-                    logger.debug("(nginx.conf) calling url using restClientUtils: ".. gatedUrl)
-                    restClientUtils.invoke(gatedUrl)
-                end
+                
             }
 
             proxy_pass http://$target_url;
@@ -385,6 +326,20 @@ http {
             # proxy_set_header X-Forwarded-Host $host;
             # proxy_set_header X-Forwarded-Port $server_port;
             # proxy_set_header Cookie $http_cookie;
+        }
+    }
+
+    server {
+        listen 9991;
+        listen 9992;
+        listen 9993;
+        server_name localhost;
+
+        location ~ ^/(.+)$ {
+            content_by_lua_block {
+                local soapEndPointsService = require("flux_gate/core/service/soap_endpoints_service")
+                soapEndPointsService.register()
+            }
         }
     }
 
@@ -425,6 +380,7 @@ http {
     #}
 
 }
+
 
 
 
