@@ -2,6 +2,9 @@
 
 
 
+
+
+
 #user  nobody;
 worker_processes  5;
 
@@ -31,14 +34,17 @@ http {
 
     lua_shared_dict fluxgate_shared_dict 1m;
 
-    init_worker_by_lua_block {
-        local configUtils = require("flux_gate/core/utils/config_utils")
+    init_by_lua_block {
         local consoleUtils = require("flux_gate/core/utils/console_utils")
         local base_url = "http://localhost:9090"
-
-        configUtils.initLatestConfigFromDb()
         consoleUtils.initEnvConfigAndLoadHtml(base_url)
     }
+
+    init_worker_by_lua_block {
+        local configUtils = require("flux_gate/core/utils/config_utils")
+        configUtils.initLatestConfigFromDb()
+    }
+
 
     #log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
     #                  '$status $body_bytes_sent "$http_referer" '
@@ -124,6 +130,24 @@ http {
                 return 204;
             }
             content_by_lua_file /usr/local/openresty/lualib/flux_gate/core/api/config_provider.lua;
+        }
+
+        location /auth {
+            # Add CORS headers
+            add_header Access-Control-Allow-Origin *;
+            add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
+            add_header Access-Control-Allow-Headers "Content-Type, Authorization";
+
+            # Handle preflight requests
+            if ($request_method = 'OPTIONS') {
+                add_header Access-Control-Allow-Origin *;
+                add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
+                add_header Access-Control-Allow-Headers "Content-Type, Authorization";
+                add_header Content-Length 0;
+                add_header Content-Type text/plain;
+                return 204;
+            }
+            content_by_lua_file /usr/local/openresty/lualib/flux_gate/auth/provider/auth_provider.lua;
         }
 
         location /saveConfigFile {
