@@ -2,6 +2,9 @@
 
 
 
+
+
+
 #user  nobody;
 worker_processes  5;
 
@@ -63,93 +66,93 @@ http {
         return 301 https://$host$request_uri;
     }
 
-    server {
-        listen 443 ssl;
-        server_name localhost;
+    # server {
+    #     listen 443 ssl;
+    #     server_name localhost;
 
-        ssl_certificate     /usr/local/openresty/ssl/cert.pem;
-        ssl_certificate_key /usr/local/openresty/ssl/cert.key;
+    #     ssl_certificate     /usr/local/openresty/ssl/cert.pem;
+    #     ssl_certificate_key /usr/local/openresty/ssl/cert.key;
            
-        ssl_session_cache    shared:SSL:1m;
-        ssl_session_timeout  5m;
+    #     ssl_session_cache    shared:SSL:1m;
+    #     ssl_session_timeout  5m;
 
-        ssl_protocols       TLSv1.2 TLSv1.3;
-        ssl_ciphers         HIGH:!aNULL:!MD5;
-        ssl_prefer_server_ciphers  on;
-        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    #     ssl_protocols       TLSv1.2 TLSv1.3;
+    #     ssl_ciphers         HIGH:!aNULL:!MD5;
+    #     ssl_prefer_server_ciphers  on;
+    #     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
 
-        location /config {
-            # Add CORS headers
-            add_header Access-Control-Allow-Origin *;
-            add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
-            add_header Access-Control-Allow-Headers "Content-Type, Authorization";
+    #     location /config {
+    #         # Add CORS headers
+    #         add_header Access-Control-Allow-Origin *;
+    #         add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
+    #         add_header Access-Control-Allow-Headers "Content-Type, Authorization";
 
-            # Handle preflight requests
-            if ($request_method = 'OPTIONS') {
-                add_header Access-Control-Allow-Origin *;
-                add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
-                add_header Access-Control-Allow-Headers "Content-Type, Authorization";
-                add_header Content-Length 0;
-                add_header Content-Type text/plain;
-                return 204;
-            }
-            content_by_lua_file /usr/local/openresty/lualib/flux_gate/core/api/config_provider.lua;
-        }
+    #         # Handle preflight requests
+    #         if ($request_method = 'OPTIONS') {
+    #             add_header Access-Control-Allow-Origin *;
+    #             add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
+    #             add_header Access-Control-Allow-Headers "Content-Type, Authorization";
+    #             add_header Content-Length 0;
+    #             add_header Content-Type text/plain;
+    #             return 204;
+    #         }
+    #         content_by_lua_file /usr/local/openresty/lualib/flux_gate/core/api/config_provider.lua;
+    #     }
 
-        location /configFile {
-            # Add CORS headers
-            add_header Access-Control-Allow-Origin *;
-            add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
-            add_header Access-Control-Allow-Headers "Content-Type, Authorization";
+    #     location /configFile {
+    #         # Add CORS headers
+    #         add_header Access-Control-Allow-Origin *;
+    #         add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
+    #         add_header Access-Control-Allow-Headers "Content-Type, Authorization";
 
-            # Handle preflight requests
-            if ($request_method = 'OPTIONS') {
-                add_header Access-Control-Allow-Origin *;
-                add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
-                add_header Access-Control-Allow-Headers "Content-Type, Authorization";
-                add_header Content-Length 0;
-                add_header Content-Type text/plain;
-                return 204;
-            }
-            content_by_lua_file /usr/local/openresty/lualib/flux_gate/core/api/config_file_provider.lua;
-        }
+    #         # Handle preflight requests
+    #         if ($request_method = 'OPTIONS') {
+    #             add_header Access-Control-Allow-Origin *;
+    #             add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
+    #             add_header Access-Control-Allow-Headers "Content-Type, Authorization";
+    #             add_header Content-Length 0;
+    #             add_header Content-Type text/plain;
+    #             return 204;
+    #         }
+    #         content_by_lua_file /usr/local/openresty/lualib/flux_gate/core/api/config_file_provider.lua;
+    #     }
 
-        location /configModule {
-            # Add CORS headers
-            add_header Access-Control-Allow-Origin *;
-            add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
-            add_header Access-Control-Allow-Headers "Content-Type, Authorization";
+    #     location /configModule {
+    #         # Add CORS headers
+    #         add_header Access-Control-Allow-Origin *;
+    #         add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
+    #         add_header Access-Control-Allow-Headers "Content-Type, Authorization";
 
-            # Handle preflight requests
-            if ($request_method = 'OPTIONS') {
-                add_header Access-Control-Allow-Origin *;
-                add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
-                add_header Access-Control-Allow-Headers "Content-Type, Authorization";
-                add_header Content-Length 0;
-                add_header Content-Type text/plain;
-                return 204;
-            }
-            content_by_lua_file /usr/local/openresty/lualib/flux_gate/core/api/config_module_provider.lua;
-        }
+    #         # Handle preflight requests
+    #         if ($request_method = 'OPTIONS') {
+    #             add_header Access-Control-Allow-Origin *;
+    #             add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
+    #             add_header Access-Control-Allow-Headers "Content-Type, Authorization";
+    #             add_header Content-Length 0;
+    #             add_header Content-Type text/plain;
+    #             return 204;
+    #         }
+    #         content_by_lua_file /usr/local/openresty/lualib/flux_gate/core/api/config_module_provider.lua;
+    #     }
 
-        location /availableResolvers {
-            # Add CORS headers
-            add_header Access-Control-Allow-Origin *;
-            add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
-            add_header Access-Control-Allow-Headers "Content-Type, Authorization";
+    #     location /availableResolvers {
+    #         # Add CORS headers
+    #         add_header Access-Control-Allow-Origin *;
+    #         add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
+    #         add_header Access-Control-Allow-Headers "Content-Type, Authorization";
 
-            # Handle preflight requests
-            if ($request_method = 'OPTIONS') {
-                add_header Access-Control-Allow-Origin *;
-                add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
-                add_header Access-Control-Allow-Headers "Content-Type, Authorization";
-                add_header Content-Length 0;
-                add_header Content-Type text/plain;
-                return 204;
-            }
-            content_by_lua_file /usr/local/openresty/lualib/flux_gate/core/api/available_resolver_provider.lua;
-        }
-    }
+    #         # Handle preflight requests
+    #         if ($request_method = 'OPTIONS') {
+    #             add_header Access-Control-Allow-Origin *;
+    #             add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
+    #             add_header Access-Control-Allow-Headers "Content-Type, Authorization";
+    #             add_header Content-Length 0;
+    #             add_header Content-Type text/plain;
+    #             return 204;
+    #         }
+    #         content_by_lua_file /usr/local/openresty/lualib/flux_gate/core/api/available_resolver_provider.lua;
+    #     }
+    # }
 
     #Console config
     server {
@@ -176,7 +179,7 @@ http {
             content_by_lua_file /usr/local/openresty/lualib/flux_gate/core/api/config_provider.lua;
         }
 
-        location /auth {
+        location ~ ^/auth/(authorize|redirect)$ {
             # Add CORS headers
             add_header Access-Control-Allow-Origin *;
             add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
@@ -448,6 +451,7 @@ http {
     #}
 
 }
+
 
 
 
