@@ -2,9 +2,6 @@
 
 
 
-
-
-
 #user  nobody;
 worker_processes  5;
 
@@ -23,14 +20,13 @@ events {
 http {
     include       mime.types;
     default_type  application/octet-stream;
-    resolver 127.0.0.1 8.8.8.8 1.1.1.1 valid=300s;
+    include /usr/local/openresty/lualib/flux_gate/nginx/conf/fluxgate_resolver.conf;
     resolver_timeout 5s;
+    include /usr/local/openresty/lualib/flux_gate/nginx/conf/fluxgate_upstreams.conf;
     
 
     lua_package_path "/opt/homebrew/share/lua/5.4/?.lua;;";
     lua_package_cpath "/opt/homebrew/lib/lua/5.4/?.so;;";
-
-    include /usr/local/openresty/nginx/conf.d/fluxgate_upstreams.conf;
 
     lua_shared_dict fluxgate_shared_dict 1m;
 
@@ -215,7 +211,7 @@ http {
             content_by_lua_file /usr/local/openresty/lualib/flux_gate/core/api/config_file_provider.lua;
         }
 
-        location /upstream {
+        location ~ ^/nginx/(updateUpstream|updateNameResolver)$ {
             # Add CORS headers
             add_header Access-Control-Allow-Origin *;
             add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
@@ -451,7 +447,6 @@ http {
     #}
 
 }
-
 
 
 
